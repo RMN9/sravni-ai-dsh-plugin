@@ -3,8 +3,8 @@
 export const NAMESPACE = 'sravni'
 
 const russian = {
-  section: 'Sravni AI',
-  heading: 'Sravni AI',
+  section: 'Sravni-AI',
+  heading: 'Sravni-AI',
   lead: 'Универсальный плагин для OpenAI-совместимых агрегаторов. Позволяет использовать актуальную базу доступных моделей, провайдеров и их тарифы.',
 
   aggTitle: 'Настройка сервисов',

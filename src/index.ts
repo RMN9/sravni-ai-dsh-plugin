@@ -1,5 +1,5 @@
 /**
- * Sravni AI — агрегаторы моделей (Polza, RouterAI) как провайдеры DeepSeek Harness.
+ * Sravni-AI — агрегаторы моделей (Polza, RouterAI) как провайдеры DeepSeek Harness.
  *
  * Плагин регистрирует маршруты агрегаторов (PiAiAdapter с OpenAI-совместимым API),
  * каталог и офферы sravni-ai.ru, раздел в настройках и команду /sravni.
@@ -60,8 +60,8 @@ export function dshHome(): string {
 
 const AGG_NAMES: Record<AggId, string> = { polza: 'Polza', routerai: 'RouterAI' }
 
-/** Подпись группы в пикере моделей: оператор первым — «Polza · Sravni AI». */
-const groupTitle = (agg: AggId): string => `${AGG_NAMES[agg]} · Sravni AI`
+/** Подпись группы в пикере моделей: оператор первым — «Polza · Sravni-AI». */
+const groupTitle = (agg: AggId): string => `${AGG_NAMES[agg]} · Sravni-AI`
 
 
 export function apply(ctx: Context, rawConfig?: Partial<SravniConfig>): void {

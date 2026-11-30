@@ -1,10 +1,11 @@
-// Раздел «Sravni AI» в настройках harness: сервисы и ключи с приоритетом, опции
+// Раздел «Sravni-AI» в настройках harness: сервисы и ключи с приоритетом, опции
 // со служебной моделью сжатия, выбор моделей, мультивыбор провайдеров и справка
 // по учёту расходов. Всё сохраняется в POST /api/sravni/state.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { AggId } from '../catalog.ts'
 import { formatRub } from './format.ts'
+import type { CSSProperties } from 'react'
 import { AggIcon, SravniMark } from './parts.tsx'
 import { useRemote } from './remote.ts'
 import type { AggBalanceReply, CatalogRow, ModelVariant, Prices, Remote, StateView } from './remote.ts'
@@ -371,6 +372,10 @@ function ModelRow({ t, remote, row, checked, providers, onToggle }: {
                     <span className="sr-dd-name">
                       {variant.name}
                       <span className="sr-faint"> · {AGG_TITLES[variant.agg ?? ''] ?? variant.agg}</span>
+                      {variant.agg === undefined || variant.agg === null ? null : (
+                        <AggIcon agg={variant.agg} size={12}
+                          style={{ display: 'inline-block', verticalAlign: '-2px', marginLeft: 4 } as CSSProperties} />
+                      )}
                     </span>
                     <span className="sr-faint sr-dd-price">{fullPrice(variant.prices)}</span>
                   </button>
