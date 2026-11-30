@@ -46,6 +46,9 @@
 ### Опции и служебная модель сжатия
 <img width="568" height="360" alt="option" src="https://github.com/user-attachments/assets/eb16a2f6-a786-48ae-b275-aef793fb1e43" />
 
+### Настройка уровня рассуждений  
+<img width="695" height="200" alt="effort" src="https://github.com/user-attachments/assets/171e1f7c-7001-4128-bc89-960403ea8adb" />
+
 ### Счетчик расхода за сессию
 <img width="324" height="382" alt="calucator" src="https://github.com/user-attachments/assets/f884aef1-314c-42bd-a8e4-b15857885911" />
 
