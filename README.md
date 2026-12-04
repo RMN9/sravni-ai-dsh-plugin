@@ -50,9 +50,18 @@
 
 ## Установка
 
+### Способ 1. Напрямую из GitHub (рекомендуемый)
+
+1. В главном меню DeepSeek Harness откройте раздел **Settings → Plugins**.
+2. Нажмите **Install plugin** (или **+ Add plugin → Install a third-party plugin**).
+3. Вставьте ссылку на репозиторий: `https://github.com/RMN9/sravni-ai-dsh-plugin` и подтвердите установку.
+4. При необходимости перезапустите DeepSeek Harness.
+
+### Способ 2. Из локального архива (Releases)
+
 1. Скачайте готовый архив плагина (`.tgz` или `.zip`) со страницы [Releases](../../releases).
 2. Откройте **DeepSeek Harness → Settings → Plugins**.
-3. Нажмите **Install plugin** и укажите скачанный архив (или распакованную папку).
+3. Нажмите **Install plugin** и укажите путь к скачанному архиву (или распакованной папке).
 4. При необходимости перезапустите DeepSeek Harness.
 
 ## Быстрый старт
