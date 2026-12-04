@@ -4,11 +4,11 @@
 // значения оттуда в браузерную сборку тянуть нельзя (там node:fs).
 import { useSyncExternalStore } from 'react'
 import type { AggId, ModelVariant, Prices } from '../catalog.ts'
-import type { AggState, CatalogRow } from '../routes.ts'
+import type { AggState, CatalogRow, UpdateView } from '../routes.ts'
 import type { SravniPrefs } from '../prefs.ts'
 import type { SessionSpend } from '../spend.ts'
 
-export type { AggId, ModelVariant, Prices, AggState, CatalogRow, SravniPrefs, SessionSpend }
+export type { AggId, ModelVariant, Prices, AggState, CatalogRow, UpdateView, SravniPrefs, SessionSpend }
 
 async function request<T>(path: string, body?: unknown): Promise<T> {
   // Адрес считается от document.baseURI: harness может быть открыт не из корня сайта.
@@ -49,6 +49,7 @@ export interface StateView {
   prefs: SravniPrefs
   only152fz: boolean
   sideModel: string
+  update: UpdateView
 }
 
 /**
@@ -339,6 +340,15 @@ export class Remote {
 
   /** Дата последнего обновления каталога и ошибка (если сеть не ответила). */
   catalogStatus = async (): Promise<CatalogStatus> => request<CatalogStatus>('catalog-status')
+
+  /**
+   * Проверить обновления (последний релиз GitHub).
+   * Сервер дедуплицирует одновременные проверки и сам кэширует результат.
+   */
+  checkUpdates = async (): Promise<UpdateView> => {
+    const reply = await request<{ status: UpdateView['status']; version: string | null; url: string | null; message: string }>('updates-check', {})
+    return { status: reply.status, current: this.view.state?.update.current ?? '', version: reply.version, url: reply.url, message: reply.message }
+  }
 
   /**
    * Форс-обновление каталога с sravni-ai.ru (игнорирует TTL кэша сервера).

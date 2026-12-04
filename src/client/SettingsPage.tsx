@@ -8,7 +8,7 @@ import { formatRub } from './format.ts'
 import type { CSSProperties } from 'react'
 import { AggIcon, SravniMark } from './parts.tsx'
 import { useRemote } from './remote.ts'
-import type { AggBalanceReply, CatalogRow, CatalogStatus, ModelVariant, Prices, Remote, StateView } from './remote.ts'
+import type { AggBalanceReply, CatalogRow, CatalogStatus, ModelVariant, Prices, Remote, StateView, UpdateView } from './remote.ts'
 import type { Translate } from './texts.ts'
 
 interface Shared {
@@ -484,6 +484,40 @@ function Models({ t, remote, state, catalog, catalogFailure, catalogStatus, onRe
   )
 }
 
+function Updates({ t, remote, state }: Shared & { state: StateView }) {
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState<UpdateView | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const status = busy ? ({ status: 'checking' } as UpdateView) : result ?? state.update
+  const open = (url: string) => { window.open(url, '_blank', 'noopener,noreferrer') }
+  return (
+    <Panel title={t('updateTitle')} hint={t('updateHint')}>
+      <div className="sr-line" data-sravni="updates">
+        <span className="sr-faint">{t('updateCurrentVersion', { current: state.update.current })}</span>
+        <button type="button" className="sr-btn" data-sravni="updates-check" disabled={busy}
+          onClick={() => {
+            setBusy(true)
+            setError(null)
+            remote.checkUpdates().then(setResult, (problem: unknown) => { setError(problem instanceof Error ? problem.message : String(problem)) }).finally(() => { setBusy(false) })
+          }}>
+          {busy ? t('updateChecking') : t('updateCheck')}
+        </button>
+        {status.status === 'available' && status.url !== null ? (
+          <button type="button" className="sr-btn sr-primary" data-sravni="update-open"
+            title={t('updateOpenHint')} aria-label={`${t('updateOpen', { version: status.version ?? '' })}. ${t('updateOpenHint')}`}
+            onClick={() => { open(status.url as string) }}>
+            {t('updateOpen', { version: status.version ?? '' })}
+          </button>
+        ) : null}
+      </div>
+      {status.status === 'current' ? <p className="sr-ok">{t('update_current', { current: status.current })}</p> : null}
+      {status.status === 'available' ? <p className="sr-ok">{t('update_available', { version: status.version ?? '', current: status.current })}</p> : null}
+      {status.status === 'error' ? <p className="sr-alert">{t('update_error', { message: status.message })}</p> : null}
+      {error === null ? null : <p className="sr-alert">{error}</p>}
+    </Panel>
+  )
+}
+
 export function SettingsPage({ t, remote }: Shared) {
   const { state, failure } = useRemote(remote)
   const [catalog, setCatalog] = useState<CatalogRow[] | null>(null)
@@ -544,6 +578,7 @@ export function SettingsPage({ t, remote }: Shared) {
           <Panel title={t('billingTitle')}>
             <p className="sr-note">{t('billingBody')}</p>
           </Panel>
+          <Updates t={t} remote={remote} state={state} />
         </>
       )}
     </div>
