@@ -409,6 +409,7 @@ export function apply(ctx: Context, rawConfig?: Partial<SravniConfig>): void {
     only152fz,
     sideModel,
     currentKeys,
+    ready: () => prefs.ready(),
     enabled,
     baseURLs,
     saveKey,

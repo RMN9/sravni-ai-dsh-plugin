@@ -66,6 +66,12 @@ export interface BalancesView {
   balances: AggBalanceBrief[]
 }
 
+/** Статус каталога: когда последний раз удалось обновиться с sravni-ai.ru. */
+export interface CatalogStatus {
+  fetchedAt: string | null
+  error: string | null
+}
+
 export interface View {
   state: StateView | null
   /** Ошибка последнего обращения к серверу. */
@@ -330,6 +336,15 @@ export class Remote {
     this.catalogRequest = undefined
     return this.catalog()
   }
+
+  /** Дата последнего обновления каталога и ошибка (если сеть не ответила). */
+  catalogStatus = async (): Promise<CatalogStatus> => request<CatalogStatus>('catalog-status')
+
+  /**
+   * Форс-обновление каталога с sravni-ai.ru (игнорирует TTL кэша сервера).
+   * Возвращает новый статус: дату обновления или ошибку сети.
+   */
+  refreshCatalog = async (): Promise<CatalogStatus> => request<CatalogStatus>('catalog-refresh', {})
 
   /** Расход сессии: null — вызовов моделей ещё не было. */
   async spendOf(sessionId: string): Promise<SpendView | null> {

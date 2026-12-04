@@ -24,6 +24,8 @@ export interface SravniApiDeps {
   sideModel: () => string
   /** Ключ каждого агрегатора из хранилища учётных данных; undefined — ключа нет. */
   currentKeys: () => Promise<Readonly<Record<AggId, string | undefined>>>
+  /** Загрузка настроек из settings.json завершена (устраняет гонку на старте). */
+  ready: () => Promise<void>
   /** Включён ли агрегатор в конфиге. */
   enabled: () => Readonly<Record<AggId, boolean>>
   baseURLs: () => Readonly<Record<AggId, string>>
@@ -376,6 +378,7 @@ export class SravniApi {
   }
 
   async state(): Promise<{ aggregators: AggState[]; prefs: SravniPrefs; only152fz: boolean; sideModel: string }> {
+    await this.deps.ready()
     const { active, keys } = await this.activeAggs()
     const baseURLs = this.deps.baseURLs()
     const prefAggs = this.deps.prefs.current().aggregators
@@ -404,6 +407,7 @@ export class SravniApi {
   }
 
   async catalogRows(): Promise<CatalogRow[]> {
+    await this.deps.ready()
     await this.deps.catalog.refresh()
     const { active } = await this.activeAggs()
     const only152fz = this.deps.only152fz()
@@ -424,6 +428,15 @@ export class SravniApi {
         enabled: selected.includes(model.id),
       }
     }).filter(row => row.variants.length > 0)
+  }
+
+  /** Статус каталога: дата последнего удачного обновления и последняя ошибка. */
+  catalogStatus(): { fetchedAt: string | null; error: string | null } {
+    const at = this.deps.catalog.revision()
+    return {
+      fetchedAt: at > 0 ? new Date(at).toISOString() : null,
+      error: this.deps.catalog.error(),
+    }
   }
 
   spendOf(sessionId: string): (SessionSpend & { cacheHitRate: number | null }) | null {
@@ -507,6 +520,13 @@ export class SravniApi {
         const models = await this.catalogRows()
         const error = models.length === 0 ? this.deps.catalog.error() : null
         return json({ models, error })
+      }) },
+      // Статус каталога: дата последнего обновления и ошибка — для строки рядом с кнопкой.
+      { path: `${API_PREFIX}/catalog-status`, methods: ['GET'], fetch: guard(async () => json(this.catalogStatus())) },
+      // Форс-обновление каталога с sravni-ai.ru: игнорирует TTL кэша и ждёт сеть.
+      { path: `${API_PREFIX}/catalog-refresh`, methods: ['POST'], fetch: guard(async () => {
+        await this.deps.catalog.refresh(true)
+        return json(this.catalogStatus())
       }) },
       { path: `${API_PREFIX}/balance-check`, methods: ['POST'], fetch: guard(async request => {
         const raw = await body(request)

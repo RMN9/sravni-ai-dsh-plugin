@@ -52,6 +52,8 @@ const russian = {
   modelsRefresh: 'Обновить каталог',
   modelsRefreshHint: 'Подгружает доступные модели, провайдеры и их цены с нашего сайта sravni-ai.ru.',
   modelsRefreshing: 'Обновляю…',
+  modelsRefreshCooldown: 'Каталог только что обновлялся — подождите немного.',
+  catalogUpdatedAt: 'Каталог обновлён: {at}',
   modelsError: 'Каталог загрузить не удалось',
   modelReasoning: 'думает',
   modelTools: 'инструменты',

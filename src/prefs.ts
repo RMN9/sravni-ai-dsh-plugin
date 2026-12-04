@@ -63,6 +63,11 @@ export class PrefsStore {
     return this.value.modelProviders[model] ?? []
   }
 
+  /** Завершение текущей/последней загрузки: HTTP-обработчики ждут его перед чтением. */
+  ready(): Promise<void> {
+    return this.pending
+  }
+
   load(): Promise<void> {
     this.pending = this.pending.then(async () => {
       try {

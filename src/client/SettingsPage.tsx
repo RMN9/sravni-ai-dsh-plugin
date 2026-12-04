@@ -8,7 +8,7 @@ import { formatRub } from './format.ts'
 import type { CSSProperties } from 'react'
 import { AggIcon, SravniMark } from './parts.tsx'
 import { useRemote } from './remote.ts'
-import type { AggBalanceReply, CatalogRow, ModelVariant, Prices, Remote, StateView } from './remote.ts'
+import type { AggBalanceReply, CatalogRow, CatalogStatus, ModelVariant, Prices, Remote, StateView } from './remote.ts'
 import type { Translate } from './texts.ts'
 
 interface Shared {
@@ -390,11 +390,25 @@ function ModelRow({ t, remote, row, checked, providers, onToggle }: {
   )
 }
 
-function Models({ t, remote, state, catalog, catalogFailure, onRefresh }: Shared & { state: StateView; catalog: CatalogRow[] | null; catalogFailure: string | null; onRefresh: () => Promise<unknown> }) {
+function Models({ t, remote, state, catalog, catalogFailure, catalogStatus, onRefresh }: Shared & { state: StateView; catalog: CatalogRow[] | null; catalogFailure: string | null; catalogStatus: CatalogStatus | null; onRefresh: () => Promise<unknown> }) {
   const [query, setQuery] = useState('')
   const [onlyMarked, setOnlyMarked] = useState(false)
   const [draft, setDraft] = useState<string[] | null>(null)
   const action = useAction()
+  // Кулдаун после обновления: нельзя долбить кнопку «со скоростью света».
+  const [cooling, setCooling] = useState(false)
+  const coolTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (coolTimer.current !== null) clearTimeout(coolTimer.current) }, [])
+
+  const refresh = () => {
+    if (cooling) return
+    action.run(async () => {
+      await onRefresh()
+      setCooling(true)
+      if (coolTimer.current !== null) clearTimeout(coolTimer.current)
+      coolTimer.current = setTimeout(() => { setCooling(false); coolTimer.current = null }, 15_000)
+    })
+  }
 
   const all = useMemo(() => catalog ?? [], [catalog])
   // Пустой выбор на сервере означает «не отмечено ничего»: галочки ставит сам
@@ -446,12 +460,17 @@ function Models({ t, remote, state, catalog, catalogFailure, onRefresh }: Shared
             {t('modelsClearAll')}
           </button>
         )}
-        <button type="button" className="sr-btn" data-sravni="catalog-refresh" disabled={action.busy}
-          title={t('modelsRefreshHint')}
-          onClick={() => { action.run(onRefresh) }}>
-          {catalog === null ? t('modelsRefreshing') : t('modelsRefresh')}
+        <button type="button" className="sr-btn" data-sravni="catalog-refresh"
+          disabled={action.busy || cooling}
+          title={cooling ? t('modelsRefreshCooldown') : t('modelsRefreshHint')}
+          onClick={() => { refresh() }}>
+          {action.busy ? t('modelsRefreshing') : t('modelsRefresh')}
         </button>
       </div>
+      {/* Статус каталога: когда последний раз удалось обновиться с sravni-ai.ru. */}
+      {catalogStatus?.error ? <p className="sr-alert">{t('modelsError')}: {catalogStatus.error}</p>
+        : catalogStatus?.fetchedAt ? <p className="sr-note">{t('catalogUpdatedAt', { at: new Date(catalogStatus.fetchedAt).toLocaleString('ru-RU') })}</p>
+        : null}
       {action.error === null ? null : <p className="sr-alert">{action.error}</p>}
       {catalogFailure === null ? null : <p className="sr-alert">{catalogFailure}</p>}
       {catalog !== null && filtered.length === 0 ? <p className="sr-note">{t('modelsEmpty')}</p> : null}
@@ -469,6 +488,12 @@ export function SettingsPage({ t, remote }: Shared) {
   const { state, failure } = useRemote(remote)
   const [catalog, setCatalog] = useState<CatalogRow[] | null>(null)
   const [catalogFailure, setCatalogFailure] = useState<string | null>(null)
+  const [catalogStatus, setCatalogStatus] = useState<CatalogStatus | null>(null)
+
+  /** Дата последнего обновления каталога и ошибка — для строки у кнопки. */
+  useEffect(() => {
+    void remote.catalogStatus().then(setCatalogStatus, () => { /* сервер ещё поднимается — покажем при следующем обновлении */ })
+  }, [remote])
 
   /** Загрузить каталог заново: успех — строки, ошибка — текст для блока «Модели». */
   const loadCatalog = useCallback(() => {
@@ -477,6 +502,14 @@ export function SettingsPage({ t, remote }: Shared) {
       (problem: unknown) => { setCatalogFailure(problem instanceof Error ? problem.message : String(problem)) },
     )
   }, [remote])
+
+  /** Обновить каталог с sravni-ai.ru: форс-запрос, затем перечитать строки и статус. */
+  const refreshCatalog = useCallback(() => {
+    return remote.refreshCatalog().then(next => {
+      setCatalogStatus(next)
+      return loadCatalog().then(() => next)
+    })
+  }, [remote, loadCatalog])
 
   useEffect(() => {
     void loadCatalog()
@@ -507,7 +540,7 @@ export function SettingsPage({ t, remote }: Shared) {
         <>
           <Aggregators t={t} remote={remote} state={state} />
           <Options t={t} remote={remote} state={state} catalog={catalog} />
-          <Models t={t} remote={remote} state={state} catalog={catalog} catalogFailure={catalogFailure} onRefresh={loadCatalog} />
+          <Models t={t} remote={remote} state={state} catalog={catalog} catalogFailure={catalogFailure} catalogStatus={catalogStatus} onRefresh={refreshCatalog} />
           <Panel title={t('billingTitle')}>
             <p className="sr-note">{t('billingBody')}</p>
           </Panel>
