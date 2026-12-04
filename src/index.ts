@@ -39,6 +39,8 @@ import { PrefsStore } from './prefs.ts'
 import { applyReasoning, reasoningInfoOf, SravniAdapter, buildSravniProfile, describe, routeOf, SRAVNI_AUTH, toPiModel } from './provider.ts'
 import { SpendLedger } from './spend.ts'
 import { SravniApi } from './routes.ts'
+import { checkRelease, currentVersion } from './update.ts'
+import type { UpdateResult } from './update.ts'
 
 export const name = 'llm-sravni-ai'
 export const inject = ['llm']
@@ -402,6 +404,30 @@ export function apply(ctx: Context, rawConfig?: Partial<SravniConfig>): void {
     return ctx.llm.stream(copy)
   })
 
+  // Проверка обновлений: последний релиз GitHub. Автопроверка на старте и раз в
+  // 12 часов; установка не автоматическая — UI открывает страницу релиза.
+  let update: UpdateResult = { status: 'idle', message: '' }
+  const updateController = new AbortController()
+  let updatePending: Promise<void> | undefined
+  const checkUpdates = async (): Promise<void> => {
+    if (updatePending !== undefined) return updatePending
+    if (update.status === 'checking') return
+    update = { status: 'checking', message: '' }
+    updatePending = checkRelease(updateController.signal)
+      .then(result => { update = result })
+      .catch(() => { update = { status: 'error', message: 'Не удалось проверить обновления' } })
+      .finally(() => { updatePending = undefined })
+    await updatePending
+  }
+  ctx.effect(() => {
+    void checkUpdates()
+    const timer = setInterval(() => { void checkUpdates() }, 12 * 3_600_000)
+    return () => {
+      clearInterval(timer)
+      updateController.abort()
+    }
+  }, 'sravni-ai: update check')
+
   const api = new SravniApi({
     catalog,
     prefs,
@@ -415,6 +441,9 @@ export function apply(ctx: Context, rawConfig?: Partial<SravniConfig>): void {
     saveKey,
     forgetKey,
     onChanged: () => { void refreshKeys(); modelsUpdated() },
+    update: () => update,
+    checkUpdates,
+    currentVersion,
     log: (message) => { ctx.logger.warn(`${LOG} ${message}`) },
   })
 

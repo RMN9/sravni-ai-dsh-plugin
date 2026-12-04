@@ -6,9 +6,22 @@ import { displayName } from './provider.ts'
 import { cacheHitRate } from './spend.ts'
 import type { SessionSpend, SpendLedger } from './spend.ts'
 import type { PrefsStore, SravniPrefs } from './prefs.ts'
+import type { UpdateResult, UpdateStatus } from './update.ts'
 
 export const API_PREFIX = '/api/sravni'
 const MAX_BODY = 64 * 1024
+
+export interface UpdateView {
+  status: UpdateStatus
+  /** Установленная версия плагина. */
+  current: string
+  /** Последняя доступная версия (только для status: available). */
+  version: string | null
+  /** Ссылка на страницу релиза (только для status: available). */
+  url: string | null
+  /** Пояснение для пользователя (ошибки сети и лимитов API). */
+  message: string
+}
 
 export interface SravniRoute {
   path: string
@@ -35,6 +48,12 @@ export interface SravniApiDeps {
   saveKey: (agg: AggId, key: string) => Promise<void>
   /** Удалить ключ агрегатора из хранилища учётных данных. */
   forgetKey: (agg: AggId) => Promise<void>
+  /** Снимок проверки обновлений (GitHub releases). */
+  update: () => UpdateResult
+  /** Перепроверить обновления (дедупликация одновременных проверок внутри). */
+  checkUpdates: () => Promise<void>
+  /** Установленная версия плагина (из package.json). */
+  currentVersion: () => string
   log: (message: string) => void
 }
 
@@ -377,7 +396,7 @@ export class SravniApi {
     return best
   }
 
-  async state(): Promise<{ aggregators: AggState[]; prefs: SravniPrefs; only152fz: boolean; sideModel: string }> {
+  async state(): Promise<{ aggregators: AggState[]; prefs: SravniPrefs; only152fz: boolean; sideModel: string; update: UpdateView }> {
     await this.deps.ready()
     const { active, keys } = await this.activeAggs()
     const baseURLs = this.deps.baseURLs()
@@ -398,11 +417,19 @@ export class SravniApi {
       models: this.deps.catalog.current().filter(model => model.category === 'text'
         && this.deps.catalog.offersOf(model.id).some(offer => offer.agg === agg && (!this.deps.only152fz() || offer.fz152))).length,
     }))
+    const update = this.deps.update()
     return {
       aggregators,
       prefs: this.deps.prefs.current(),
       only152fz: this.deps.only152fz(),
       sideModel: this.deps.sideModel(),
+      update: {
+        status: update.status,
+        current: this.deps.currentVersion(),
+        version: 'version' in update ? update.version : null,
+        url: 'url' in update ? update.url : null,
+        message: update.message,
+      },
     }
   }
 
@@ -527,6 +554,17 @@ export class SravniApi {
       { path: `${API_PREFIX}/catalog-refresh`, methods: ['POST'], fetch: guard(async () => {
         await this.deps.catalog.refresh(true)
         return json(this.catalogStatus())
+      }) },
+      // Проверка обновлений: последний релиз GitHub.
+      { path: `${API_PREFIX}/updates-check`, methods: ['POST'], fetch: guard(async () => {
+        await this.deps.checkUpdates()
+        const update = this.deps.update()
+        return json({
+          status: update.status,
+          version: 'version' in update ? update.version : null,
+          url: 'url' in update ? update.url : null,
+          message: update.message,
+        })
       }) },
       { path: `${API_PREFIX}/balance-check`, methods: ['POST'], fetch: guard(async request => {
         const raw = await body(request)
