@@ -310,7 +310,12 @@ function ModelRow({ t, remote, row, checked, providers, onToggle }: {
       if (menuRef.current !== null && !menuRef.current.contains(target) && buttonRef.current?.contains(target) !== true) setOpen(false)
     }
     // Прокрутка или изменение окна закрывают меню: позиция fixed устаревает.
-    const close = () => { setOpen(false) }
+    // Но прокрутка внутри самого меню (колесо или его полоса) — нормальная
+    // работа списка: её не закрываем, иначе меню исчезало при первом же скролле.
+    const close = (event: Event) => {
+      if (event.target instanceof Node && menuRef.current?.contains(event.target)) return
+      setOpen(false)
+    }
     window.addEventListener('mousedown', onDown)
     window.addEventListener('scroll', close, true)
     window.addEventListener('resize', close)
