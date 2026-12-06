@@ -379,6 +379,9 @@ function ModelRow({ t, remote, row, checked, providers, onToggle }: {
             <div className="sr-dd-menu" ref={menuRef} role="listbox" aria-label={t('providersLabel')}
               style={{
                 position: 'fixed',
+                // Портал в body — вне оверлея настроек harness, иначе окно
+                // настроек (высокий z-index) перекрывает меню.
+                zIndex: 100000,
                 top: pos.above ? undefined : pos.top,
                 bottom: pos.above ? window.innerHeight - pos.top : undefined,
                 left: pos.left,
