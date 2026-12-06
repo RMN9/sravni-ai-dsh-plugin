@@ -97,6 +97,9 @@ export function apply(ctx: Context, rawConfig?: Partial<SravniConfig>): void {
     ctx.inject([service], (child) => {
       child.effect(() => {
         ;(services as Record<string, unknown>)[service] = child.get(service)
+        // Сервис credentials внедряется позже плагина: перечитать ключи сразу,
+        // а не на первом действии пользователя (иначе пикер оставался пустым).
+        if (service === 'credentials') void refreshKeys()
         return () => { delete services[service] }
       })
     })
@@ -172,9 +175,17 @@ export function apply(ctx: Context, rawConfig?: Partial<SravniConfig>): void {
     modelsUpdated()
   }
 
-  /** Офферы модели, видимые при текущих настройках: активный агрегатор и 152-ФЗ. */
+  /**
+   * Офферы модели, видимые при текущих настройках: включённый агрегатор и 152-ФЗ.
+   *
+   * Только включённость агрегатора, без требования ключа: на холодном старте
+   * ключи разрешаются асинхронно (сервис credentials внедряется позже плагина),
+   * и если гейтить список моделей по ключу, пикер сессии до первого действия
+   * пользователя оставался без вариантов провайдеров (как Polza и RouterAI,
+   * модели показываются сразу, а ключ проверяется при запросе).
+   */
   const visibleOffers = (modelId: string): readonly AggOffer[] =>
-    catalog.offersOf(modelId).filter(offer => isActive(offer.agg as AggId) && (!only152fz() || offer.fz152))
+    catalog.offersOf(modelId).filter(offer => enabled()[offer.agg as AggId] && (!only152fz() || offer.fz152))
 
   /**
    * Фактически используемый оффер агрегатора/апстрима по выбору пикера.
@@ -349,11 +360,23 @@ export function apply(ctx: Context, rawConfig?: Partial<SravniConfig>): void {
   ctx.effect(() => {
     void catalog.start()
     void refreshKeys()
+    // Ключи на холодном старте часто пусты: сервис credentials ещё не внедрён.
+    // Короткий ретрай-цикл, пока ключ не появится или не выйдет таймаут.
+    let attempts = 0
+    const retry = setInterval(() => {
+      attempts += 1
+      void refreshKeys()
+      const haveKey = AGG_IDS.some(agg => keysSnapshot[agg] !== undefined)
+      if (haveKey || attempts >= 30) clearInterval(retry)
+    }, 2_000)
     const timer = setInterval(() => {
       void catalog.refresh()
       void refreshKeys()
     }, 5 * 60_000)
-    return () => { clearInterval(timer) }
+    return () => {
+      clearInterval(timer)
+      clearInterval(retry)
+    }
   }, 'sravni-ai: catalog')
 
   ctx.effect(() => { void spend.load(); return () => { void spend.save() } }, 'sravni-ai: spend ledger')

@@ -24,7 +24,7 @@ export type UpdateResult =
  * на уровень ниже package.json, он входит в `files`). Фолбек — захардкоженная
  * константа на случай, если файл недоступен (например, bundle в один файл).
  */
-const FALLBACK_VERSION = '0.2.0'
+const FALLBACK_VERSION = '0.3.0'
 
 export function currentVersion(): string {
   try {
@@ -90,6 +90,15 @@ export async function checkRelease(signal: AbortSignal): Promise<UpdateResult> {
   } catch (error) {
     if (signal.aborted) return { status: 'idle', message: '' }
     const reason = error instanceof Error ? error.message : String(error)
-    return { status: 'error', message: `GitHub недоступен: ${reason}` }
+    // Типичные сетевые причины: connect timeout (undici), ECONNRESET/«Connection
+    // was reset», ERR_NAME_NOT_RESOLVED. Часто это блокировка api.github.com на
+    // сети провайдера — соединение до GitHub при этом живо. Подсказываем это.
+    const network = /timeout|reset|econn|enotfound|not resolved|network|fetch failed/iu.test(reason)
+    return {
+      status: 'error',
+      message: network
+        ? 'GitHub недоступен: соединение сброшено или не отвечает (частая причина — блокировка api.github.com на сети; помогает VPN/прокси). Повторите позже.'
+        : `GitHub недоступен: ${reason}`,
+    }
   }
 }

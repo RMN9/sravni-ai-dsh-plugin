@@ -2,6 +2,7 @@
 // со служебной моделью сжатия, выбор моделей, мультивыбор провайдеров и справка
 // по учёту расходов. Всё сохраняется в POST /api/sravni/state.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { ReactNode } from 'react'
 import type { AggId } from '../catalog.ts'
 import { formatRub } from './format.ts'
@@ -284,14 +285,41 @@ function ModelRow({ t, remote, row, checked, providers, onToggle }: {
   useEffect(() => { setChoice(row.active) }, [row.active])
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement | null>(null)
-  useEffect(() => {
-    if (!open) return
-    const onDown = (event: MouseEvent) => {
-      if (menuRef.current !== null && !menuRef.current.contains(event.target as Node)) setOpen(false)
+  const buttonRef = useRef<HTMLButtonElement | null>(null)
+  /** Координаты меню у кнопки: рендерим в body с position:fixed, чтобы список
+   * тарифов не обрезался контейнером «Только отмеченные» с его overflow. */
+  const [pos, setPos] = useState<{ top: number; left: number; maxHeight: number; above: boolean } | null>(null)
+  const place = useCallback(() => {
+    const button = buttonRef.current
+    if (button === null) return
+    const rect = button.getBoundingClientRect()
+    const width = Math.max(rect.width, 460)
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 12))
+    const below = window.innerHeight - rect.bottom
+    if (below >= 220 || rect.top < 260) {
+      setPos({ top: rect.bottom + 4, left, maxHeight: below - 16, above: false })
+    } else {
+      setPos({ top: Math.max(8, rect.top - 4), left, maxHeight: rect.top - 16, above: true })
     }
-    document.addEventListener('mousedown', onDown)
-    return () => { document.removeEventListener('mousedown', onDown) }
-  }, [open])
+  }, [])
+  useEffect(() => {
+    if (!open) { setPos(null); return }
+    place()
+    const onDown = (event: MouseEvent) => {
+      const target = event.target as Node
+      if (menuRef.current !== null && !menuRef.current.contains(target) && buttonRef.current?.contains(target) !== true) setOpen(false)
+    }
+    // Прокрутка или изменение окна закрывают меню: позиция fixed устаревает.
+    const close = () => { setOpen(false) }
+    window.addEventListener('mousedown', onDown)
+    window.addEventListener('scroll', close, true)
+    window.addEventListener('resize', close)
+    return () => {
+      window.removeEventListener('mousedown', onDown)
+      window.removeEventListener('scroll', close, true)
+      window.removeEventListener('resize', close)
+    }
+  }, [open, place])
 
   const autos = useMemo(() => row.variants.filter(variant => variant.auto), [row.variants])
   const offers = useMemo(() => row.variants.filter(variant => !variant.auto), [row.variants])
@@ -339,16 +367,26 @@ function ModelRow({ t, remote, row, checked, providers, onToggle }: {
           {row.tools ? <span className="sr-tag">{t('modelTools')}</span> : <span className="sr-tag sr-tag-warn">{t('modelNoTools')}</span>}
           {row.fz152 ? <span className="sr-tag sr-tag-fz">152-ФЗ</span> : null}
         </div>
-        <div className="sr-dd" ref={menuRef}>
-          <button type="button" className="sr-dd-btn" data-sravni="provider-dd"
+        <div className="sr-dd">
+          <button type="button" ref={buttonRef} className="sr-dd-btn" data-sravni="provider-dd"
             aria-haspopup="listbox" aria-expanded={open} aria-label={`${row.name}: ${t('variantLabel')}`}
             disabled={action.busy || row.variants.length === 0}
             onClick={() => { setOpen(value => !value) }}>
             <span className="sr-dd-label">{buttonLabel}</span>
             <span className="sr-dd-caret" aria-hidden="true">▾</span>
           </button>
-          {open ? (
-            <div className="sr-dd-menu" role="listbox" aria-label={t('providersLabel')}>
+          {open && pos !== null ? createPortal(
+            <div className="sr-dd-menu" ref={menuRef} role="listbox" aria-label={t('providersLabel')}
+              style={{
+                position: 'fixed',
+                top: pos.above ? undefined : pos.top,
+                bottom: pos.above ? window.innerHeight - pos.top : undefined,
+                left: pos.left,
+                width: 'max-content',
+                maxWidth: 'calc(100vw - 24px)',
+                maxHeight: Math.max(120, pos.maxHeight),
+                overflowY: 'auto',
+              }}>
               {autos.map(variant => {
                 const active = !manual && choice === variant.id
                 return (
@@ -381,7 +419,8 @@ function ModelRow({ t, remote, row, checked, providers, onToggle }: {
                   </button>
                 )
               })}
-            </div>
+            </div>,
+            document.body,
           ) : null}
         </div>
         {action.error === null ? null : <span className="sr-alert">{action.error}</span>}
