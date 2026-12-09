@@ -46,6 +46,14 @@
 * вызов внешних инструментов (`tool calling` / работа в режиме агента);
 * модели с управляемой глубиной рассуждений (`reasoning` / `thinking`).
 
+<p align="center">
+  <img width="170" alt="service_settings" src="https://github.com/user-attachments/assets/a2715748-3033-4ff9-866e-b8193ad393d9" />
+  <img width="170" alt="option_settings" src="https://github.com/user-attachments/assets/cfe2e1d8-d662-47c2-866f-d8ce1285f859" />
+  <img width="170" alt="models_settings" src="https://github.com/user-attachments/assets/1c1654f4-0bfb-4a21-90a0-cb1ad54ea065" />
+  <img width="170" alt="uchet_" src="https://github.com/user-attachments/assets/9b8fa5ed-33fa-4942-aa40-8abb1528df78" />
+  <img width="110" alt="calc_" src="https://github.com/user-attachments/assets/616b6ebd-ea1f-4075-a4f7-41f1372083dc" />
+</p>
+
 ---
 
 ## Установка
@@ -76,3 +84,6 @@
 ```bash
 pnpm install
 pnpm run build
+
+
+
