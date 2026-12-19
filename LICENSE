@@ -1,0 +1,134 @@
+Sravni-AI Plugin for DeepSeek Harness — Proprietary License (EULA)
+
+ПРОПРИЕТАРНАЯ ЛИЦЕНЗИЯ (ЛИЦЕНЗИОННОЕ СОГЛАШЕНИЕ) НА ПРОГРАММНОЕ ОБЕСПЕЧЕНИЕ
+
+Правообладатель: Sravni-AI / ИП Фоменко Ю.В. (далее — «Правообладатель»).
+Программное обеспечение: плагин Sravni-AI Plugin для DeepSeek Harness, включая все его
+компоненты, файлы, документацию и готовые сборки (далее — «Плагин»).
+
+Устанавливая, запуская или иным образом используя Плагин, вы (далее — «Пользователь»)
+принимаете условия настоящего соглашения в полном объёме. Если вы не согласны с условиями,
+вы не вправе использовать Плагин.
+
+1. ПРЕДОСТАВЛЯЕМЫЕ ПРАВА
+
+1.1. Правообладатель предоставляет Пользователю неисключительное, безвозмездное,
+непередаваемое право:
+  (a) устанавливать и использовать готовые сборки Плагина (архивы .tgz, опубликованные
+      Правообладателем) совместно с DeepSeek Harness в личных и рабочих целях;
+  (b) копировать готовую сборку Плагина в пределах, необходимых для её установки и
+      использования на устройствах Пользователя.
+
+1.2. Иные права, прямо не предоставленные настоящим соглашением, остаются за
+Правообладателем.
+
+2. ЗАПРЕЩЁННЫЕ ДЕЙСТВИЯ
+
+Без предварительного письменного разрешения Правообладателя Пользователю запрещается:
+
+2.1. распространять исходный код Плагина (или его части) любым способом, включая
+публикацию, передачу третьим лицам, размещение в открытых репозиториях;
+
+2.2. декомпилировать, дизассемблировать, выполнять реверс-инжиниринг Плагина
+или любым другим способом восстанавливать исходный код;
+
+2.3. модифицировать Плагин, включая вскрытие, изменение, обход или удаление
+защитных механизмов и проверок;
+
+2.4. распространять изменённые версии Плагина, а также его производные произведения;
+
+2.5. сублицензировать, продавать, перепродавать, сдавать в аренду или передавать
+Плагин в пользование третьим лицам.
+
+Разрешается размещать ссылки на официальные релизы Правообладателя.
+
+3. ПРЕДОСТАВЛЕНИЕ «КАК ЕСТЬ»
+
+3.1. Плагин предоставляется «как есть» (AS IS), без каких-либо явных или подразумеваемых
+гарантий, включая, но не ограничиваясь, гарантиями товарной пригодности, пригодности для
+конкретной цели и отсутствия нарушений прав третьих лиц.
+
+3.2. Правообладатель не гарантирует бесперебойную работу Плагина, отсутствие ошибок
+и не берёт на себя ответственность за любые прямые, косвенные, случайные или
+последующие убытки, возникшие в результате его использования или невозможности
+использования, в максимальной степени, разрешённой применимым законодательством.
+
+4. ПРОЧЕЕ
+
+4.1. Настоящее соглашение действует на весь срок использования Плагина. Права
+Пользователя прекращаются автоматически при нарушении любого из его условий.
+
+4.2. Настоящее соглашение регулируется законодательством Российской Федерации.
+Все споры разрешаются в порядке, установленном применимым законодательством.
+
+4.3. Если какое-либо положение настоящего соглашения будет признано недействительным,
+это не влечёт недействительности остальных положений.
+
+Copyright (c) Sravni-AI / ИП Фоменко Ю.В. All rights reserved.
+
+---
+
+Sravni-AI Plugin for DeepSeek Harness — Proprietary License (EULA)
+
+PROPRIETARY LICENSE AGREEMENT FOR SOFTWARE
+
+Owner: Sravni-AI / IE Fomenko Yu.V. ("Owner").
+Software: the Sravni-AI Plugin for DeepSeek Harness, including all its components, files,
+documentation and ready-to-install builds (the "Plugin").
+
+By installing, running or otherwise using the Plugin, you (the "User") accept the terms of
+this agreement in full. If you do not agree to these terms, you may not use the Plugin.
+
+1. RIGHTS GRANTED
+
+1.1. The Owner grants the User a non-exclusive, royalty-free, non-transferable right to:
+  (a) install and use the ready-to-install builds of the Plugin (the .tgz archives published
+      by the Owner) together with DeepSeek Harness, for personal and professional purposes;
+  (b) copy a ready-to-install build of the Plugin to the extent necessary to install and
+      use it on devices of the User.
+
+1.2. All rights not expressly granted by this agreement remain with the Owner.
+
+2. PROHIBITED ACTIONS
+
+Without the prior written permission of the Owner, the User must not:
+
+2.1. distribute the source code of the Plugin (or any part of it) in any manner, including
+publishing, sharing with third parties or placing it in public repositories;
+
+2.2. decompile, disassemble, reverse engineer the Plugin or otherwise attempt to recover
+its source code;
+
+2.3. modify the Plugin, including circumventing, altering or removing protective mechanisms
+and checks;
+
+2.4. distribute modified versions of the Plugin or derivative works of it;
+
+2.5. sublicense, sell, resell, rent out or otherwise transfer the Plugin to third parties
+for their use.
+
+Linking to the Owner's official releases is permitted.
+
+3. AS IS
+
+3.1. The Plugin is provided "AS IS", without any express or implied warranties, including
+but not limited to warranties of merchantability, fitness for a particular purpose and
+non-infringement.
+
+3.2. The Owner does not warrant uninterrupted or error-free operation of the Plugin and
+accepts no liability for any direct, indirect, incidental or consequential losses arising
+from the use or inability to use the Plugin, to the maximum extent permitted by applicable
+law.
+
+4. OTHER
+
+4.1. This agreement is in effect for the entire period of use of the Plugin. The User's
+rights terminate automatically upon violation of any of its terms.
+
+4.2. This agreement is governed by the laws of the Russian Federation. Disputes shall be
+resolved in the manner prescribed by applicable law.
+
+4.3. If any provision of this agreement is held invalid, the remaining provisions shall
+remain in full force and effect.
+
+Copyright (c) Sravni-AI / IE Fomenko Yu.V. All rights reserved.
