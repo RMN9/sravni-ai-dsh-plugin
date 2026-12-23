@@ -228,11 +228,11 @@ export function toPiModel(
   // (`gemini-...`), его API и его стандартный baseUrl — без префикса каталога.
   const id = google ? googleModelAlias(model.id) : model.id
   return {
-    // pi-ai индексирует модели в своём провайдере по `id`. У разных
-    // агрегаторов одна и та же модель каталога может иметь разные офферы,
-    // поэтому без префикса маршрута вторая регистрация перезаписывает
-    // первую, и в сессии остаётся «общая» модель для обоих агрегаторов.
-    id: google ? id : `${routeOf(agg)}/${id}`,
+    // Контракт dsh-llm-pi-ai: в профиле провайдера модели лежат под
+    // голым каталожным id (как в 1.0.3–1.0.6). Провайдеры sravni-polza и
+    // sravni-routerai — разные экземпляры `Models`, так что одинаковые
+    // id между ними не конфликтуют; пикер ищет модель по этому же id.
+    id,
     name: displayName(model),
     api: google ? GOOGLE_API : 'openai-completions',
     // `Models` pi-ai ищет провайдера по `model.provider`, поэтому это всегда
@@ -659,10 +659,11 @@ export class SravniAdapter extends PiAiAdapter {
 
   private catalogModel(provider: string, model: string): string {
     if (provider === this.googleRoute) return `google/${googleModelAlias(model)}`
+    // Контракт dsh-llm-pi-ai: id модели в профиле маршрута — голый каталожный
+    // id (он служит ключом в Models этого провайдера и в пикере). Диаграмм
+    // старых конфигов с префиксом `sravni-*/` нормализуем к тому же виду.
     const prefix = `${provider}/`
-    // Bare-id из старых конфигов (до route-prefixed id) тоже должен
-    // резолвиться в каталог,否则 пикер считает модель "не настроенной".
-    return model.startsWith(prefix) || this.hasCatalogModel(model) ? model : `${provider}/${model}`
+    return model.startsWith(prefix) ? model.slice(prefix.length) : model
   }
 
   private wrap(options: GenerateOptions, inner: () => AsyncIterable<StreamChunk>): AsyncIterable<StreamChunk> {
