@@ -1,0 +1,14 @@
+node_modules/
+out/
+lib/
+*.tgz
+*.tmp
+*.log
+.DS_Store
+*.bak
+.guard-test/
+
+# Локальная памятка для агента — в публичный репозиторий не попадает
+AGENT.md
+SKILL.md
+.context-pruner-test/
