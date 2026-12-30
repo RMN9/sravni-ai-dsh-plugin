@@ -4,6 +4,11 @@
 
 > **Версия 1.0.18.** Плагин рассчитан на DeepSeek Harness **0.4.x**. После установки или обновления плагина **перезапустите DeepSeek Harness**.
 
+* [Веб-конфигуратор пресетов и конфигов для DeepSeek Harness][dsh-configurator]
+* [Расширение Harness Bridge для Google Chrome][harness-bridge] — взаимодействие с внешними агентами через встроенный MCP
+
+[dsh-configurator]: https://sravni-ai.ru/harness/?s=standard&m=web
+[harness-bridge]: https://github.com/RMN9/harness-bridge
 ---
 
 ## Содержание
